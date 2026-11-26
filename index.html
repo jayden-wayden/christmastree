@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Christmas Tree</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@400;700&family=Noto+Color+Emoji&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <!-- Free Emoji Picker Web Component -->
+  <script type="module" src="https://cdn.jsdelivr.net/npm/emoji-picker-element@^1/index.js"></script>
+</head>
+<body>
+  <div id="ui-bar">
+    <span id="app-title">🎄 Christmas Tree</span>
+    <span id="status-text">Scroll to zoom • Drag to pan</span>
+    <button id="open-modal-btn">🎄 Add Your Ornament</button>
+  </div>
+
+  <aside id="ornament-panel" aria-label="Ornament list">
+    <div class="ornament-panel-header">
+      <h2 class="ornament-panel-title">Ornaments <span id="ornament-count">0</span></h2>
+      <button id="ornament-panel-toggle" type="button" aria-label="Collapse ornament list" aria-expanded="true" aria-controls="ornament-panel-content">›</button>
+    </div>
+    <div id="ornament-panel-content" class="ornament-panel-content">
+      <label for="ornament-search">Search</label>
+      <input id="ornament-search" type="search" placeholder="Name, number, or date" autocomplete="off" />
+      <label for="ornament-sort">Sort by</label>
+      <select id="ornament-sort">
+        <option value="newest">Newest first</option>
+        <option value="oldest">Oldest first</option>
+        <option value="az">Name A-Z</option>
+        <option value="za">Name Z-A</option>
+      </select>
+      <p id="ornament-list-status" aria-live="polite">Loading ornaments...</p>
+      <ul id="ornament-list"></ul>
+    </div>
+  </aside>
+
+  <!-- Tooltip on Hover -->
+  <div id="tooltip" class="hidden"></div>
+
+  <!-- Add Ornament Modal -->
+  <div id="modal" class="hidden">
+    <div class="modal-content">
+      <div class="window-titlebar">
+        <h2>🎄 Hang an Ornament</h2>
+        <button id="cancel-btn" class="window-close-button" aria-label="Close window">×</button>
+      </div>
+      <div class="window-body">
+        <div class="name-preview-row">
+          <input type="text" id="name-input" maxlength="10" placeholder="Name (max 10)" />
+          <div class="preview-row">
+            <span class="preview-label">Ornament preview</span>
+            <canvas id="ornament-preview" width="128" height="128" role="img" aria-label="Preview of the selected ornament"></canvas>
+          </div>
+        </div>
+        <p id="error-msg" aria-live="polite"></p>
+        <div class="picker-row">
+          <emoji-picker class="light"></emoji-picker>
+          <div class="color-picker-control">
+            <div class="color-slot-controls" role="group" aria-label="Ornament colors">
+              <button type="button" class="color-slot-button" id="color-1-select" aria-pressed="true">
+                <span class="color-slot-swatch" id="color-1-swatch" aria-hidden="true"></span>Color 1
+              </button>
+              <button type="button" class="color-slot-button" id="color-2-select" aria-pressed="false">
+                <span class="color-slot-swatch" id="color-2-swatch" aria-hidden="true"></span>Color 2
+              </button>
+              <label class="second-color-toggle">
+                <input type="checkbox" id="second-color-toggle" checked />
+                2 colors
+              </label>
+            </div>
+            <label id="color-picker-label" for="ornament-hue">Choose Color 1</label>
+            <div
+              id="color-saturation"
+              class="color-saturation"
+              role="slider"
+              tabindex="0"
+              aria-label="Color saturation and brightness"
+              aria-valuemin="0"
+              aria-valuemax="100"
+            >
+              <span class="color-thumb"></span>
+            </div>
+            <input type="range" id="ornament-hue" min="0" max="359" value="356" aria-label="Color hue" />
+            <div class="color-readout">
+              <span id="color-swatch" aria-hidden="true"></span>
+              <output id="color-value">#E63946</output>
+            </div>
+          </div>
+        </div>
+
+        <div class="customization-controls">
+          <section class="option-group">
+            <h3 class="option-heading">Shape</h3>
+            <div class="option-strip" id="shape-options" role="group" aria-label="Ornament shape">
+              <button type="button" class="option-button" data-shape="bauble" aria-pressed="true"><span class="option-icon">🔴</span>Bauble</button>
+              <button type="button" class="option-button" data-shape="present" aria-pressed="false"><span class="option-icon">🎁</span>Present</button>
+              <button type="button" class="option-button" data-shape="snowflake" aria-pressed="false"><span class="option-icon">❄️</span>Snowflake</button>
+              <button type="button" class="option-button" data-shape="circle" aria-pressed="false"><span class="option-icon">⚪</span>Circle</button>
+              <button type="button" class="option-button" data-shape="star" aria-pressed="false"><span class="option-icon">⭐</span>Star</button>
+              <button type="button" class="option-button" data-shape="square" aria-pressed="false"><span class="option-icon">🟦</span>Square</button>
+              <button type="button" class="option-button" data-shape="heart" aria-pressed="false"><span class="option-icon">❤️</span>Heart</button>
+              <button type="button" class="option-button" data-shape="bell" aria-pressed="false"><span class="option-icon">🔔</span>Bell</button>
+              <button type="button" class="option-button" data-shape="diamond" aria-pressed="false"><span class="option-icon">💎</span>Diamond</button>
+              <button type="button" class="option-button" data-shape="tree" aria-pressed="false"><span class="option-icon">🎄</span>Tree</button>
+              <button type="button" class="option-button" data-shape="flower" aria-pressed="false"><span class="option-icon">🌸</span>Flower</button>
+              <button type="button" class="option-button" data-shape="hexagon" aria-pressed="false"><span class="option-icon">⬡</span>Hexagon</button>
+            </div>
+          </section>
+          <div class="appearance-options">
+            <section class="option-group">
+              <h3 class="option-heading">Style</h3>
+              <div class="option-strip" id="finish-options" role="group" aria-label="Ornament style">
+                <button type="button" class="option-button" data-finish="normal" aria-pressed="true"><span class="option-icon">●</span>Normal</button>
+                <button type="button" class="option-button" data-finish="shiny" aria-pressed="false"><span class="option-icon">✨</span>Shiny</button>
+                <button type="button" class="option-button" data-finish="glittery" aria-pressed="false"><span class="option-icon">💫</span>Glittery</button>
+              </div>
+            </section>
+            <section class="option-group">
+              <h3 class="option-heading" id="pattern-heading">Pattern</h3>
+              <div class="pattern-select-control">
+                <select id="pattern-select" aria-labelledby="pattern-heading">
+                  <option value="solid">Solid</option>
+                  <optgroup label="Gradients">
+                    <option value="gradient-horizontal">Horizontal</option>
+                    <option value="gradient-vertical">Vertical</option>
+                    <option value="gradient-diagonal">Diagonal</option>
+                    <option value="gradient-reverse">Reverse diagonal</option>
+                    <option value="gradient-radial">Radial</option>
+                  </optgroup>
+                  <optgroup label="Patterns">
+                    <option value="stripes-horizontal">Horizontal stripes</option>
+                    <option value="stripes-vertical">Vertical stripes</option>
+                    <option value="stripes-diagonal" selected>Diagonal stripes</option>
+                    <option value="crosshatch">Crosshatch</option>
+                    <option value="dots">Dots</option>
+                    <option value="checker">Checks</option>
+                  </optgroup>
+                </select>
+              </div>
+            </section>
+            <section class="option-group decoration-option-group">
+              <h3 class="option-heading">Decoration</h3>
+              <div class="option-strip" id="decoration-options" role="group" aria-label="Ornament decorations">
+                <button type="button" class="option-button" data-decoration="emoji" aria-pressed="true"><span class="option-icon">⭐</span>Emoji</button>
+                <button type="button" class="option-button" data-decoration="bow" aria-pressed="false"><span class="option-icon">🎀</span>Bow</button>
+                <button type="button" class="option-button" data-decoration="tinsel" aria-pressed="false"><span class="option-icon">✨</span>Tinsel</button>
+                <button type="button" class="option-button" data-decoration="holly" aria-pressed="false"><span class="option-icon">🌿</span>Holly</button>
+                <button type="button" class="option-button" data-decoration="bells" aria-pressed="false"><span class="option-icon">🔔</span>Bells</button>
+                <button type="button" class="option-button" data-decoration="lights" aria-pressed="false"><span class="option-icon">💡</span>Lights</button>
+                <button type="button" class="option-button" data-decoration="sparkles" aria-pressed="false"><span class="option-icon">✨</span>Sparkles</button>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button id="submit-btn">Hang Ornament</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="tree-canvas"></canvas>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
+
+

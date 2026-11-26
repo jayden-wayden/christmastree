@@ -1,0 +1,363 @@
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: "Mountains of Christmas", Georgia, serif; }
+:root {
+  --candy-red: #c62828;
+  --candy-red-dark: #9f1722;
+  --candy-white: #fff;
+  --candy-text: #681018;
+}
+body {
+  background: #fdfdfd;
+  overflow: hidden; color: white;
+}
+
+#tree-canvas {
+  position: fixed; inset: 0; z-index: 0;
+  display: block; width: 100vw; height: 100vh;
+}
+
+#ornament-panel {
+  position: fixed; top: 40px; right: 0; bottom: 0; z-index: 15;
+  display: flex; width: min(320px, 88vw); flex-direction: column;
+  border-left: 2px solid var(--candy-red);
+  background: rgba(255, 255, 255, 0.97);
+  box-shadow: -5px 0 18px rgba(0,0,0,0.4);
+  color: #222; transition: width 180ms ease;
+}
+.ornament-panel-header {
+  display: flex; min-height: 48px; align-items: center; justify-content: space-between;
+  gap: 8px; padding: 6px 8px 6px 12px;
+  border-bottom: 2px solid var(--candy-red);
+  background: linear-gradient(#fff, #ededed);
+}
+.ornament-panel-title { font-size: 19px; font-weight: 700; }
+#ornament-count {
+  display: inline-flex; min-width: 24px; height: 24px; align-items: center; justify-content: center;
+  margin-left: 4px; padding: 0 5px; border: 1px solid var(--candy-white);
+  border-radius: 12px; background: var(--candy-red); font-size: 13px;
+}
+#ornament-panel-toggle {
+  display: inline-flex; width: 32px; height: 32px; flex: 0 0 auto;
+  align-items: center; justify-content: center; padding: 0;
+  border: 1px solid #fff; border-radius: 2px;
+  background: linear-gradient(#d43c43, #a91622); color: #fff;
+  font-family: Arial, sans-serif; font-size: 22px; font-style: normal;
+}
+.ornament-panel-content {
+  display: flex; min-height: 0; flex: 1; flex-direction: column; gap: 7px; padding: 12px;
+}
+.ornament-panel-content > label { color: #333; font-size: 14px; }
+#ornament-search, #ornament-sort {
+  width: 100%; min-width: 0; min-height: 36px; padding: 6px 8px;
+  border: 2px inset #bbb; border-radius: 2px;
+  background: #f7f7f7; color: #17212b; font-size: 14px;
+}
+#ornament-list-status { min-height: 18px; color: #555; font-size: 12px; }
+#ornament-list {
+  display: flex; min-height: 0; flex: 1; flex-direction: column; gap: 7px;
+  overflow: auto; padding: 2px 3px 8px 0; list-style: none;
+  scrollbar-color: var(--candy-red) #eee; scrollbar-width: thin;
+}
+#ornament-list > li { min-width: 0; }
+button.ornament-list-entry {
+  display: flex; width: 100%; min-width: 0; flex-direction: column; gap: 4px;
+  align-items: flex-start; padding: 10px 12px; border: 1px solid #ccc; border-left: 3px solid var(--candy-red);
+  border-radius: 2px; background: #fff; color: #222; font-size: 14px; font-style: normal; font-weight: 400; box-shadow: 1px 1px 0 #bbb;
+}
+button.ornament-list-entry:hover { background: #fff4f3; border-color: #b94a4a; }
+button.ornament-list-entry:focus-visible { outline: 2px solid #a91622; outline-offset: 1px; }
+.ornament-list-row { display: flex; min-width: 0; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.ornament-list-number { order: -1; color: var(--candy-red-dark); font-size: 13px; font-weight: 700; }
+.ornament-list-name { min-width: 0; color: #222; font-size: 15px; font-weight: 700; overflow-wrap: anywhere; }
+.ornament-list-date { margin-top: 2px; color: #555; font-size: 12px; }
+
+#ornament-panel.collapsed { width: 46px; }
+#ornament-panel.collapsed .ornament-panel-header { justify-content: center; padding: 6px; }
+#ornament-panel.collapsed .ornament-panel-title,
+#ornament-panel.collapsed .ornament-panel-content { display: none; }
+
+#ui-bar {
+  position: fixed; inset: 0 0 auto; height: 40px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  background: linear-gradient(#d43c43, #a91622);
+  padding: 4px 6px; border-bottom: 2px solid var(--candy-red-dark); z-index: 10;
+}
+#ui-bar::after {
+  content: ""; position: absolute; inset: auto 0 0; height: 4px; pointer-events: none;
+  background: repeating-linear-gradient(135deg, var(--candy-white) 0 6px, var(--candy-red) 6px 12px);
+}
+#app-title {
+  color: white; font-family: "Mountains of Christmas", Georgia, serif;
+  font-size: 16px; font-weight: 700; text-shadow: 1px 1px 1px var(--candy-text); white-space: nowrap;
+}
+#status-text {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  color: white; font-family: "Mountains of Christmas", Georgia, serif;
+  font-size: 12px; text-shadow: 1px 1px 1px var(--candy-text); white-space: nowrap;
+}
+
+button {
+  background: linear-gradient(#fff, #ddd); color: #111;
+  border: 2px solid #202122; padding: 7px 12px; border-radius: 2px;
+  font-family: "Mountains of Christmas", Georgia, serif; font-size: 16px;
+  font-weight: 700; font-style: normal; cursor: pointer;
+  box-shadow: inset 1px 1px #fff, 1px 1px #333;
+}
+button:active { transform: translate(1px, 1px); box-shadow: inset 1px 1px #888; }
+#open-modal-btn { margin-left: auto; font-size: 13px; padding: 5px 10px; }
+button:disabled {
+  background: #c8c8c8; color: #666; cursor: not-allowed; box-shadow: none;
+}
+
+#tooltip {
+  position: fixed; pointer-events: none; background: #fff;
+  color: #111; padding: 8px 12px; border-radius: 0; font-size: 14px;
+  border: 1px solid var(--candy-red); box-shadow: 2px 2px 0 #333; z-index: 20; white-space: nowrap;
+}
+
+#modal {
+  position: fixed; inset: 40px 0 0; background: rgba(0,0,0,0.4);
+  display: flex; align-items: center; justify-content: center; z-index: 30;
+}
+.modal-content {
+  display: flex; flex: none; flex-direction: column;
+  width: min(700px, calc(100vw - 32px)); height: min(680px, calc(100vh - 48px));
+  min-width: min(360px, calc(100vw - 16px)); min-height: min(360px, calc(100vh - 48px));
+  max-width: calc(100vw - 16px); max-height: calc(100vh - 48px);
+  resize: both; overflow: auto; background: #f0f0f0; border: 2px solid var(--candy-red);
+  box-shadow: 4px 4px 0 rgba(0,0,0,0.55);
+}
+.window-titlebar {
+  position: relative;
+  height: 36px; display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; padding: 4px 5px 4px 10px;
+  background: linear-gradient(#d43c43, #a91622); color: white;
+  cursor: move; touch-action: none; user-select: none;
+}
+.window-titlebar::after {
+  content: ""; position: absolute; inset: auto 0 0; height: 4px; pointer-events: none;
+  background: repeating-linear-gradient(135deg, var(--candy-white) 0 6px, var(--candy-red) 6px 12px);
+}
+.window-titlebar h2 {
+  font-family: "Mountains of Christmas", Georgia, serif;
+  font-size: 14px; font-weight: 700; text-shadow: 1px 1px 1px var(--candy-text);
+}
+.window-close-button {
+  width: 28px; height: 26px; padding: 0; border: 1px solid #fff;
+  background: linear-gradient(#f06d64, #c52218); color: white;
+  font-size: 22px; line-height: 20px; box-shadow: inset 1px 1px #ffb4ad, 1px 1px #222;
+  font-family: "Mountains of Christmas", Georgia, serif; font-style: normal; cursor: pointer;
+}
+.window-body {
+  display: flex; flex: 1; min-height: 0; flex-direction: column; gap: 6px; padding: 12px;
+  overflow: auto; color: #111;
+}
+input {
+  padding: 8px; border-radius: 0; border: 2px inset #bbb;
+  background: white; color: #111; font-size: 16px; text-transform: uppercase;
+}
+#name-input::placeholder { color: #666; opacity: 1; }
+.name-preview-row { display: flex; min-width: 0; align-items: center; gap: 12px; }
+.name-preview-row > #name-input { flex: 1; min-width: 0; }
+.preview-row { display: flex; flex: 0 0 auto; align-items: center; gap: 8px; color: #111; white-space: nowrap; }
+.preview-label {
+  display: inline-flex; min-height: 32px; align-items: center; padding: 4px 8px;
+  border: 1px solid #555; border-radius: 2px; background: linear-gradient(#fff, #ddd);
+  color: #111; font-family: "Mountains of Christmas", Georgia, serif; font-size: 14px; font-weight: 700;
+  box-shadow: 1px 1px 0 #333;
+}
+#ornament-preview {
+  display: block; width: 96px; height: 96px;
+  border: 1px solid #999; background: white;
+}
+.picker-row { display: flex; flex: 1; min-height: 180px; align-items: stretch; gap: 12px; }
+emoji-picker {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 2px solid var(--candy-red);
+  background: #f0f0f0;
+  box-shadow: inset 1px 1px #fff, 1px 1px #555;
+  --emoji-font-family: "Noto Color Emoji";
+}
+.color-picker-control {
+  display: flex;
+  flex: 0 0 40%;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border: 2px solid var(--candy-red);
+  background: #e8e8e8;
+  box-shadow: inset 1px 1px #fff, 1px 1px #555;
+  height: auto;
+}
+.color-picker-control label { font-size: 13px; color: #333; }
+.color-saturation {
+  --picker-hue: 356;
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  border: 1px solid #666;
+  border-radius: 0;
+  background:
+    linear-gradient(to top, #000, transparent),
+    linear-gradient(to right, #fff, hsl(var(--picker-hue), 100%, 50%));
+  cursor: crosshair;
+  touch-action: none;
+}
+.color-saturation:focus-visible { outline: 2px solid #ffd166; outline-offset: 2px; }
+.color-thumb {
+  position: absolute;
+  left: 75.2%;
+  top: 9.8%;
+  width: 14px;
+  height: 14px;
+  border: 2px solid white;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #222;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+#ornament-hue {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+#ornament-hue::-webkit-slider-runnable-track {
+  height: 14px;
+  border: 1px solid #666;
+  border-radius: 0;
+  background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+}
+#ornament-hue::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -3px;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: hsl(var(--picker-hue), 100%, 50%);
+  box-shadow: 0 0 0 1px #222;
+}
+#ornament-hue::-moz-range-track {
+  height: 14px;
+  border: 1px solid #666;
+  border-radius: 0;
+  background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+}
+#ornament-hue::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: hsl(var(--picker-hue), 100%, 50%);
+  box-shadow: 0 0 0 1px #222;
+}
+.color-readout { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+#color-swatch {
+  width: 18px;
+  height: 18px;
+  border: 1px solid #666;
+  border-radius: 0;
+  background: #e63946;
+}
+.customization-controls { display: flex; flex-direction: column; gap: 8px; }
+.option-group { display: flex; min-width: 0; flex-direction: column; gap: 4px; }
+.option-heading { color: #202122; font-size: 12px; }
+.color-slot-controls { display: flex; min-width: 0; align-items: center; gap: 3px; }
+button.color-slot-button {
+  display: inline-flex; min-height: 26px; align-items: center; gap: 4px;
+  padding: 3px 4px; font-family: "Mountains of Christmas", Georgia, serif; font-size: 12px;
+  font-style: normal; font-weight: 700; white-space: nowrap;
+}
+.color-slot-swatch { width: 12px; height: 12px; border: 1px solid #555; }
+.second-color-toggle {
+  display: inline-flex; align-items: center; gap: 3px;
+  color: #202122; font-size: 10px; white-space: nowrap;
+}
+.color-picker-control .second-color-toggle { color: #202122; font-size: 10px; }
+.second-color-toggle input {
+  width: 14px; height: 14px; margin: 0; padding: 0;
+  border: 0; background: transparent; accent-color: var(--candy-red);
+}
+.option-strip {
+  display: flex;
+  min-width: 0;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px 3px 8px;
+  scrollbar-color: var(--candy-red) var(--candy-white);
+  scrollbar-width: thin;
+}
+.option-strip::-webkit-scrollbar { height: 8px; }
+.option-strip::-webkit-scrollbar-track { border: 1px solid var(--candy-red); background: var(--candy-white); }
+.option-strip::-webkit-scrollbar-thumb {
+  border: 1px solid var(--candy-red-dark);
+  background: repeating-linear-gradient(135deg, var(--candy-red) 0 5px, var(--candy-white) 5px 9px);
+}
+button.option-button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  min-height: 32px;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border: 1px solid #555;
+  border-radius: 2px;
+  font-family: "Mountains of Christmas", Georgia, serif;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 700;
+  box-shadow: 1px 1px 0 #333;
+}
+button.option-button[aria-pressed="true"] {
+  border: 3px solid transparent;
+  background:
+    linear-gradient(#c9343d, #a91622) padding-box,
+    repeating-linear-gradient(135deg, var(--candy-white) 0 4px, var(--candy-red) 4px 8px) border-box;
+  color: white;
+  text-shadow: 1px 1px var(--candy-text);
+  box-shadow: inset 1px 1px rgba(255,255,255,0.45), 1px 1px #333;
+}
+.pattern-select-control { display: flex; min-width: 0; align-items: center; gap: 8px; color: #202122; font-size: 12px; }
+.pattern-select-control select {
+  width: 100%; min-width: 0; min-height: 32px; padding: 4px 8px;
+  border: 2px inset #bbb; border-radius: 0; background: white; color: #111;
+  font: 14px "Mountains of Christmas", Georgia, serif;
+}
+button.color-slot-button[aria-pressed="true"] {
+  border: 3px solid transparent;
+  background:
+    linear-gradient(#c9343d, #a91622) padding-box,
+    repeating-linear-gradient(135deg, var(--candy-white) 0 4px, var(--candy-red) 4px 8px) border-box;
+  color: white; text-shadow: 1px 1px var(--candy-text);
+}
+.option-icon { font-family: "Noto Color Emoji", Arial, sans-serif; font-size: 16px; }
+.appearance-options { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 12px; }
+.decoration-option-group { grid-column: 1 / -1; }
+@media (max-width: 600px) {
+  .modal-content { resize: vertical; height: min(760px, calc(100vh - 48px)); }
+  .picker-row { flex: none; flex-direction: column; min-height: 0; }
+  emoji-picker, .color-picker-control { flex: none; width: 100%; height: 250px; }
+}
+#error-msg { color: #b00020; font-size: 13px; min-height: 18px; }
+#error-msg:empty { display: none; }
+.modal-actions { display: flex; justify-content: flex-end; }
+@media (max-width: 560px) {
+  #status-text { display: none; }
+  #app-title { font-size: 12px; }
+  .window-body { padding: 12px; }
+  .appearance-options { grid-template-columns: 1fr; }
+  .decoration-option-group { grid-column: auto; }
+  .name-preview-row { gap: 6px; }
+  .preview-row { gap: 4px; font-size: 11px; }
+  #ornament-preview { width: 80px; height: 80px; }
+}
+.hidden { display: none !important; }
+
+
