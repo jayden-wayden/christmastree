@@ -6,15 +6,20 @@
   --candy-text: #681018;
 }
 body {
-  background: linear-gradient(to bottom, #000000, #4b0082);
-  overflow: hidden; color: rgb(0, 0, 0);
+  background: linear-gradient(to bottom, #000000, #1e002c);
+  overflow: hidden; color: white;
+  margin: 0; height: 100vh; width: 100vw;
 }
 
 #tree-canvas {
   position: fixed; inset: 0; z-index: 0;
   display: block; width: 100vw; height: 100vh;
   background: transparent;
+  touch-action: none;
+  cursor: grab;
 }
+
+#tree-canvas:active { cursor: grabbing; }
 
 #ornament-panel {
   position: fixed; top: 40px; right: 0; bottom: 0; z-index: 15;
@@ -32,9 +37,10 @@ body {
 }
 .ornament-panel-title { font-size: 19px; font-weight: 700; }
 #ornament-count {
-  display: inline-flex; min-width: 24px; height: 24px; align-items: center; justify-content: center;
-  margin-left: 4px; padding: 0 5px; border: 1px solid var(--candy-white);
-  border-radius: 12px; background: var(--candy-red); font-size: 13px;
+  display: inline-flex; min-width: 26px; height: 26px; align-items: center; justify-content: center;
+  margin-left: 4px; padding: 0 7px; border: 1px solid var(--candy-white);
+  border-radius: 4px; background: var(--candy-red);
+  font-family: "Lobster", "Mountains of Christmas", Georgia, serif; font-size: 16px;
 }
 #ornament-panel-toggle {
   display: inline-flex; width: 32px; height: 32px; flex: 0 0 auto;
@@ -95,6 +101,13 @@ button.ornament-list-entry:focus-visible { outline: 2px solid #a91622; outline-o
   color: white; font-family: "Mountains of Christmas", Georgia, serif;
   font-size: 12px; text-shadow: 1px 1px 1px var(--candy-text); white-space: nowrap;
 }
+#christmas-countdown {
+  position: fixed; top: 50px; left: 14px; z-index: 40;
+  font-family: "Lobster", "Mountains of Christmas", Georgia, serif; font-size: 22px;
+  color: #fff; text-shadow: 1px 1px 1px var(--candy-text); white-space: pre-line;
+  pointer-events: none; background: rgba(0,0,0,0.35); padding: 6px 10px; border-radius: 2px;
+  text-align: center;
+}
 
 button {
   background: linear-gradient(#fff, #ddd); color: #111;
@@ -104,7 +117,8 @@ button {
   box-shadow: inset 1px 1px #fff, 1px 1px #333;
 }
 button:active { transform: translate(1px, 1px); box-shadow: inset 1px 1px #888; }
-#open-modal-btn { margin-left: auto; font-size: 13px; padding: 5px 10px; }
+#open-modal-btn { font-size: 13px; padding: 5px 10px; }
+#music-btn { margin-left: auto; font-size: 13px; padding: 5px 10px; }
 button:disabled {
   background: #c8c8c8; color: #666; cursor: not-allowed; box-shadow: none;
 }
@@ -167,7 +181,7 @@ input {
   box-shadow: 1px 1px 0 #333;
 }
 #ornament-preview {
-  display: block; width: 96px; height: 96px;
+  display: block; width: 128px; height: 128px;
   border: 1px solid #999; background: white;
 }
 .picker-row { display: flex; flex: 1; min-height: 180px; align-items: stretch; gap: 12px; }

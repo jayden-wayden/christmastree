@@ -6,17 +6,33 @@
   <title>Christmas Tree</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@400;700&family=Noto+Color+Emoji&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Lobster&family=Mountains+of+Christmas:wght@400;700&family=Noto+Color+Emoji&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
   <!-- Free Emoji Picker Web Component -->
   <script type="module" src="https://cdn.jsdelivr.net/npm/emoji-picker-element@^1/index.js"></script>
 </head>
 <body>
+  <audio id="bg-music" loop preload="auto" crossorigin="anonymous">
+    <source src="christmasmusic/clavier-music-silent-night-peaceful-christmas-piano-280768.mp3" type="audio/mpeg">
+    <source src="christmasmusic/maksym_dudchyk-o-christmas-tree-bells-background-xmas-music-for-video-full-version-423559.mp3" type="audio/mpeg">
+    <source src="christmasmusic/maksym_dudchyk-away-in-a-manger-bells-background-xmas-music-for-video-37-second-423550.mp3" type="audio/mpeg">
+    <source src="christmasmusic/kornevmusic-deck-the-halls-christmas-440629.mp3" type="audio/mpeg">
+    <source src="christmasmusic/primalhousemusic-up-on-the-housetop-168947.mp3" type="audio/mpeg">
+    <source src="christmasmusic/bodleasons-joy-to-the-world-129908.mp3" type="audio/mpeg">
+    <source src="christmasmusic/djartmusic-god-rest-ye-merry-gentlemen-orchestral-version-275366.mp3" type="audio/mpeg">
+    <source src="christmasmusic/natureseye-good-king-wenceslas-11637.mp3" type="audio/mpeg">
+    <source src="christmasmusic/nastelbom-we-wish-you-a-merry-christmas-452819.mp3" type="audio/mpeg">
+    <source src="christmasmusic/nastelbom-jingle-bells-454754.mp3" type="audio/mpeg">
+    <source src="christmasmusic/23843807-hark-the-herald-angels-sing-classical-piano-and-orchestral-strings-315s-11501.mp3" type="audio/mpeg">
+  </audio>
   <div id="ui-bar">
     <span id="app-title">🎄 Christmas Tree</span>
     <span id="status-text">Scroll to zoom • Drag to pan</span>
+    <button id="music-btn" aria-label="mute music">🔊</button>
     <button id="open-modal-btn">🎄 Add Your Ornament</button>
   </div>
+
+  <div id="christmas-countdown" aria-live="polite"></div>
 
   <aside id="ornament-panel" aria-label="Ornament list">
     <div class="ornament-panel-header">
@@ -99,14 +115,12 @@
               <button type="button" class="option-button" data-shape="bauble" aria-pressed="true"><span class="option-icon">🔴</span>Bauble</button>
               <button type="button" class="option-button" data-shape="present" aria-pressed="false"><span class="option-icon">🎁</span>Present</button>
               <button type="button" class="option-button" data-shape="snowflake" aria-pressed="false"><span class="option-icon">❄️</span>Snowflake</button>
-              <button type="button" class="option-button" data-shape="circle" aria-pressed="false"><span class="option-icon">⚪</span>Circle</button>
               <button type="button" class="option-button" data-shape="star" aria-pressed="false"><span class="option-icon">⭐</span>Star</button>
               <button type="button" class="option-button" data-shape="square" aria-pressed="false"><span class="option-icon">🟦</span>Square</button>
               <button type="button" class="option-button" data-shape="heart" aria-pressed="false"><span class="option-icon">❤️</span>Heart</button>
               <button type="button" class="option-button" data-shape="bell" aria-pressed="false"><span class="option-icon">🔔</span>Bell</button>
               <button type="button" class="option-button" data-shape="diamond" aria-pressed="false"><span class="option-icon">💎</span>Diamond</button>
               <button type="button" class="option-button" data-shape="tree" aria-pressed="false"><span class="option-icon">🎄</span>Tree</button>
-              <button type="button" class="option-button" data-shape="flower" aria-pressed="false"><span class="option-icon">🌸</span>Flower</button>
               <button type="button" class="option-button" data-shape="hexagon" aria-pressed="false"><span class="option-icon">⬡</span>Hexagon</button>
             </div>
           </section>
@@ -147,11 +161,8 @@
               <div class="option-strip" id="decoration-options" role="group" aria-label="Ornament decorations">
                 <button type="button" class="option-button" data-decoration="emoji" aria-pressed="true"><span class="option-icon">⭐</span>Emoji</button>
                 <button type="button" class="option-button" data-decoration="bow" aria-pressed="false"><span class="option-icon">🎀</span>Bow</button>
-                <button type="button" class="option-button" data-decoration="tinsel" aria-pressed="false"><span class="option-icon">✨</span>Tinsel</button>
-                <button type="button" class="option-button" data-decoration="holly" aria-pressed="false"><span class="option-icon">🌿</span>Holly</button>
-                <button type="button" class="option-button" data-decoration="bells" aria-pressed="false"><span class="option-icon">🔔</span>Bells</button>
-                <button type="button" class="option-button" data-decoration="lights" aria-pressed="false"><span class="option-icon">💡</span>Lights</button>
                 <button type="button" class="option-button" data-decoration="sparkles" aria-pressed="false"><span class="option-icon">✨</span>Sparkles</button>
+                <button type="button" class="option-button" data-decoration="snowglobe" aria-pressed="false"><span class="option-icon">❄️</span>Snowglobe Base</button>
               </div>
             </section>
           </div>

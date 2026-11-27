@@ -25,6 +25,7 @@ const canvas = document.getElementById("tree-canvas");
 const ctx = canvas.getContext("2d");
 let width = window.innerWidth;
 let height = window.innerHeight;
+let stars = [];
 
 function resizeCanvas() {
   width = window.innerWidth;
@@ -35,6 +36,7 @@ function resizeCanvas() {
   canvas.style.width = `${width}px`;
   canvas.style.height = `${height}px`;
   ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+  generateStars();
 }
 
 resizeCanvas();
@@ -524,6 +526,22 @@ ornamentSearchInput.addEventListener("input", renderOrnamentList);
 ornamentSortSelect.addEventListener("change", renderOrnamentList);
 renderOrnamentList();
 
+// Countdown to Christmas (December 25)
+function updateCountdown() {
+  const now = new Date();
+  let target = new Date(now.getFullYear(), 11, 25, 0, 0, 0);
+  if (now >= target) target = new Date(now.getFullYear() + 1, 11, 25, 0, 0, 0);
+  const diff = target - now;
+  const days = Math.floor(diff / 86400000);
+  const hours = Math.floor((diff % 86400000) / 3600000);
+  const mins = Math.floor((diff % 3600000) / 60000);
+  const secs = Math.floor((diff % 60000) / 1000);
+  const el = document.getElementById("christmas-countdown");
+  if (el) el.textContent = `${days}d ${hours}h ${mins}m ${secs}s\nuntil Christmas`;
+}
+setInterval(updateCountdown, 1000);
+updateCountdown();
+
 onChildAdded(ref(db, "ornaments"), (snapshot) => {
   const data = snapshot.val();
   data.name = getOrnamentName(snapshot.key || "");
@@ -651,14 +669,11 @@ function drawOrnamentShape(context, shape, radius, fillStyle) {
 
   switch (shape) {
     case "bauble":
-    case "circle":
       context.beginPath();
       context.arc(0, 0, radius * 0.88, 0, Math.PI * 2);
       context.fill();
-      if (shape === "bauble") {
-        context.fillStyle = "#ddd";
-        context.fillRect(-radius * 0.2, -radius * 0.96, radius * 0.4, radius * 0.24);
-      }
+      context.fillStyle = "#ddd";
+      context.fillRect(-radius * 0.2, -radius * 0.96, radius * 0.4, radius * 0.24);
       break;
     case "present":
       context.fillRect(-radius * 0.82, -radius * 0.7, radius * 1.64, radius * 1.4);
@@ -731,20 +746,6 @@ function drawOrnamentShape(context, shape, radius, fillStyle) {
       context.closePath();
       context.fill();
       break;
-    case "flower":
-      for (let petal = 0; petal < 8; petal++) {
-        const angle = (petal * Math.PI) / 4;
-        const x = Math.cos(angle) * radius * 0.4;
-        const y = Math.sin(angle) * radius * 0.4;
-        context.beginPath();
-        context.ellipse(x, y, radius * 0.25, radius * 0.48, angle, 0, Math.PI * 2);
-        context.fill();
-      }
-      context.fillStyle = "#ffd166";
-      context.beginPath();
-      context.arc(0, 0, radius * 0.2, 0, Math.PI * 2);
-      context.fill();
-      break;
     case "hexagon":
       context.beginPath();
       for (let side = 0; side < 6; side++) {
@@ -815,83 +816,63 @@ function drawOrnament(context, ornament, x, y, radius, showEmoji) {
   }
 
   const decorations = String(ornament.a || "");
-  if (decorations.includes("tinsel")) {
-    context.save();
-    context.strokeStyle = "#d8b54a";
-    context.lineWidth = Math.max(1.5, radius * 0.16);
-    context.lineJoin = "round";
-    context.beginPath();
-    context.moveTo(-radius * 0.72, -radius * 0.3);
-    context.lineTo(-radius * 0.38, -radius * 0.62);
-    context.lineTo(-radius * 0.08, -radius * 0.25);
-    context.lineTo(radius * 0.22, -radius * 0.58);
-    context.lineTo(radius * 0.62, -radius * 0.18);
-    context.stroke();
-    context.restore();
-  }
   if (decorations.includes("bow")) {
     context.save();
     context.fillStyle = "#ffd166";
     context.strokeStyle = "#8a4b08";
     context.lineWidth = Math.max(1, radius * 0.08);
     context.beginPath();
-    context.ellipse(-radius * 0.3, -radius * 0.72, radius * 0.34, radius * 0.22, -0.45, 0, Math.PI * 2);
-    context.ellipse(radius * 0.3, -radius * 0.72, radius * 0.34, radius * 0.22, 0.45, 0, Math.PI * 2);
+    context.ellipse(-radius * 0.35, -radius * 0.75, radius * 0.38, radius * 0.26, -0.5, 0, Math.PI * 2);
+    context.ellipse(radius * 0.35, -radius * 0.75, radius * 0.38, radius * 0.26, 0.5, 0, Math.PI * 2);
     context.fill();
     context.stroke();
     context.beginPath();
-    context.arc(0, -radius * 0.72, radius * 0.15, 0, Math.PI * 2);
+    context.arc(0, -radius * 0.72, radius * 0.18, 0, Math.PI * 2);
     context.fill();
+    context.stroke();
+    context.beginPath();
+    context.moveTo(-radius * 0.2, -radius * 0.92);
+    context.lineTo(-radius * 0.3, -radius * 1.1);
+    context.moveTo(radius * 0.2, -radius * 0.92);
+    context.lineTo(radius * 0.3, -radius * 1.1);
+    context.stroke();
+    context.beginPath();
+    context.moveTo(-radius * 0.15, -radius * 0.8);
+    context.quadraticCurveTo(0, -radius * 0.95, radius * 0.15, -radius * 0.8);
     context.stroke();
     context.restore();
   }
-  if (decorations.includes("holly")) {
+  if (decorations.includes("snowglobe")) {
     context.save();
-    context.fillStyle = "#247a45";
+    const ornamentShape = ornament.s || "bauble";
+    const baseTop = ornamentShape === "present" || ornamentShape === "star" ? radius * 0.73 : radius * 0.86;
+    const smallHeight = radius * 0.08;
+    const bigHeight = radius * 0.16;
+    const smallWidth = radius * 0.6;
+    const bigWidth = radius * 1.2;
+    context.fillStyle = "#6b4226";
+    context.strokeStyle = "#3d2412";
+    context.lineWidth = Math.max(1, radius * 0.04);
     context.beginPath();
-    context.ellipse(-radius * 0.36, -radius * 0.58, radius * 0.17, radius * 0.38, -0.8, 0, Math.PI * 2);
-    context.ellipse(radius * 0.36, -radius * 0.58, radius * 0.17, radius * 0.38, 0.8, 0, Math.PI * 2);
+    context.rect(-smallWidth / 2, baseTop, smallWidth, smallHeight);
     context.fill();
-    context.fillStyle = "#d62727";
-    for (const [berryX, berryY] of [[-0.1, -0.66], [0.1, -0.66], [0, -0.48]]) {
-      context.beginPath();
-      context.arc(radius * berryX, radius * berryY, radius * 0.12, 0, Math.PI * 2);
-      context.fill();
-    }
+    context.stroke();
+    context.beginPath();
+    context.rect(-bigWidth / 2, baseTop + smallHeight, bigWidth, bigHeight);
+    context.fill();
+    context.stroke();
     context.restore();
-  }
-  if (decorations.includes("bells")) {
-    context.save();
-    context.fillStyle = "#ffd166";
-    context.strokeStyle = "#8a4b08";
-    context.lineWidth = Math.max(1, radius * 0.06);
-    for (const bellX of [-0.48, 0.48]) {
-      context.beginPath();
-      context.arc(radius * bellX, -radius * 0.68, radius * 0.19, Math.PI, 0);
-      context.lineTo(radius * (bellX + 0.22), -radius * 0.46);
-      context.lineTo(radius * (bellX - 0.22), -radius * 0.46);
-      context.closePath();
-      context.fill();
-      context.stroke();
-    }
-    context.restore();
-  }
-  if (decorations.includes("lights")) {
-    const lightColors = ["#ff3b30", "#ffd60a", "#34c759", "#0a84ff", "#ff2d55"];
-    for (let light = 0; light < lightColors.length; light++) {
-      const angle = -Math.PI * 0.85 + (light * Math.PI * 1.7) / (lightColors.length - 1);
-      context.fillStyle = lightColors[light];
-      context.beginPath();
-      context.arc(Math.cos(angle) * radius * 0.82, Math.sin(angle) * radius * 0.82, radius * 0.12, 0, Math.PI * 2);
-      context.fill();
-    }
   }
   if (decorations.includes("sparkles")) {
-    context.fillStyle = "#fff4a8";
-    for (const [sparkleX, sparkleY] of [[-0.75, -0.1], [0.72, -0.35], [0.55, 0.55]]) {
+    const sparklePositions = [[-0.75, -0.1], [0.72, -0.35], [0.55, 0.55], [-0.45, 0.35], [0, -0.5]];
+    const sparkleColors = ["#fff4a8", "#fff", "#ffd166", "#a8d0ff", "#fff"];
+    for (let i = 0; i < sparklePositions.length; i++) {
+      const [sparkleX, sparkleY] = sparklePositions[i];
+      context.fillStyle = sparkleColors[i % sparkleColors.length];
       context.save();
       context.translate(radius * sparkleX, radius * sparkleY);
-      drawStarPath(context, radius * 0.18, radius * 0.06, 4);
+      const sparkleSize = radius * (0.12 + (i % 2) * 0.06);
+      drawStarPath(context, sparkleSize, sparkleSize * 0.3, 4);
       context.fill();
       context.restore();
     }
@@ -935,14 +916,63 @@ function drawTreeSVG() {
   ctx.drawImage(treeImage, drawX, drawY, drawWidth, drawHeight);
 }
 
+// White snow ground beneath the tree base
+function drawSnowGround() {
+  const baseY = (TREE_FLOOR_Y + TREE_FLOOR_BOTTOM) / 2;
+  const bottomY = CAMERA_BOTTOM_LIMIT + 3000;
+  const left = -80000;
+  const right = 80000;
+  const steps = 24;
+  const step = (right - left) / steps;
+  ctx.beginPath();
+  ctx.moveTo(left, baseY);
+  for (let i = 1; i <= steps; i++) {
+    const x = left + i * step;
+    const wave = Math.sin((i * 0.95) + Math.PI * 0.5) * 22;
+    ctx.lineTo(x, baseY + wave);
+  }
+  ctx.lineTo(right, bottomY);
+  ctx.lineTo(left, bottomY);
+  ctx.closePath();
+  ctx.fillStyle = "#ffffff";
+  ctx.fill();
+}
+
+// Tiny fixed stars in the night sky
+function generateStars() {
+  stars = [];
+  const count = Math.floor((width * height) / 5000);
+  for (let i = 0; i < count; i++) {
+    stars.push({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      r: Math.random() * 1.4 + 0.3,
+      a: Math.random() * 0.7 + 0.25
+    });
+  }
+}
+
+function drawStars() {
+  for (const s of stars) {
+    ctx.globalAlpha = s.a;
+    ctx.fillStyle = "#fff";
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
 // 4. RENDER LOOP
 function draw() {
   ctx.clearRect(0, 0, width, height);
+  drawStars();
   ctx.save();
   ctx.translate(camera.x, camera.y);
   ctx.scale(camera.zoom, camera.zoom);
 
   drawTreeSVG();
+  drawSnowGround();
 
   // Draw Ornaments (Viewport culling for 60fps performance at 15,000 items)
   const viewLeft = -camera.x / camera.zoom - 50;
@@ -1026,6 +1056,99 @@ canvas.addEventListener("mousemove", (e) => {
     tooltip.classList.add("hidden");
   }
 });
+
+// Touch support for mobile: pan (1 finger) + pinch zoom (2 fingers)
+let touchState = { pinching: false, lastDist: 0, lastCenter: null };
+
+canvas.addEventListener("touchstart", (e) => {
+  if (e.target !== canvas) return;
+  cancelCameraAnimation();
+  cameraInteracted = true;
+  if (e.touches.length === 1) {
+    isDragging = true;
+    dragStart = { x: e.touches[0].clientX - camera.x, y: e.touches[0].clientY - camera.y };
+  } else if (e.touches.length === 2) {
+    touchState.pinching = true;
+    isDragging = false;
+    const dx = e.touches[0].clientX - e.touches[1].clientX;
+    const dy = e.touches[0].clientY - e.touches[1].clientY;
+    touchState.lastDist = Math.hypot(dx, dy);
+    touchState.lastCenter = {
+      x: (e.touches[0].clientX + e.touches[1].clientX) / 2,
+      y: (e.touches[0].clientY + e.touches[1].clientY) / 2
+    };
+  }
+}, { passive: false });
+
+canvas.addEventListener("touchmove", (e) => {
+  if (e.target !== canvas) return;
+  e.preventDefault();
+  if (touchState.pinching && e.touches.length === 2) {
+    const dx = e.touches[0].clientX - e.touches[1].clientX;
+    const dy = e.touches[0].clientY - e.touches[1].clientY;
+    const dist = Math.hypot(dx, dy);
+    if (touchState.lastDist > 0) {
+      const zoomFactor = dist / touchState.lastDist;
+      const initialCamera = createInitialCamera();
+      const newZoom = Math.min(Math.max(camera.zoom * zoomFactor, initialCamera.zoom), 5);
+      const center = touchState.lastCenter;
+      camera.x = center.x - (center.x - camera.x) * (newZoom / camera.zoom);
+      camera.y = center.y - (center.y - camera.y) * (newZoom / camera.zoom);
+      camera.zoom = newZoom;
+      constrainCamera();
+      draw();
+    }
+    touchState.lastDist = dist;
+    return;
+  }
+  if (isDragging && e.touches.length === 1) {
+    camera.x = e.touches[0].clientX - dragStart.x;
+    camera.y = e.touches[0].clientY - dragStart.y;
+    constrainCamera();
+    draw();
+  }
+}, { passive: false });
+
+canvas.addEventListener("touchend", (e) => {
+  if (e.touches.length < 2) touchState.pinching = false;
+  if (e.touches.length === 0) isDragging = false;
+  touchState.lastDist = 0;
+  touchState.lastCenter = null;
+});
+
+canvas.addEventListener("touchcancel", () => {
+  touchState.pinching = false;
+  isDragging = false;
+  touchState.lastDist = 0;
+  touchState.lastCenter = null;
+});
+
+// Music setup
+const bgMusic = document.getElementById("bg-music");
+if (bgMusic) {
+  bgMusic.volume = 0.08; // quiet ambient
+  const playMusic = () => {
+    bgMusic.play().catch(() => {});
+    document.removeEventListener("click", playMusic);
+    document.removeEventListener("touchstart", playMusic);
+  };
+  document.addEventListener("click", playMusic, { once: true });
+  document.addEventListener("touchstart", playMusic, { once: true });
+}
+
+// Music button toggle
+const musicBtn = document.getElementById("music-btn");
+if (musicBtn && bgMusic) {
+  let isMuted = false;
+  musicBtn.addEventListener("click", () => {
+    isMuted = !isMuted;
+    bgMusic.muted = isMuted;
+    musicBtn.setAttribute("aria-label", isMuted ? " unmute music" : " mute music");
+    musicBtn.textContent = isMuted ? "🔇" : "🔊";
+    if (!isMuted) bgMusic.currentTime = 0;
+  });
+  bgMusic.addEventListener("ended", () => (bgMusic.currentTime = 0));
+}
 
 // 6. MODAL & SUBMISSION LOGIC
 const modal = document.getElementById("modal");
