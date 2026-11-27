@@ -233,6 +233,17 @@ function isGreenPixel(worldX, worldY) {
   // Must be opaque enough
   if (a < 128) return false;
 
+  const targetColors = [
+    [35, 72, 57],
+    [112, 144, 115],
+    [117, 146, 121],
+    [114, 144, 118],
+    [112, 144, 116],
+    [111, 144, 115],
+  ];
+  const isTarget = (c, target, tol) => Math.abs(c[0] - target[0]) <= tol && Math.abs(c[1] - target[1]) <= tol && Math.abs(c[2] - target[2]) <= tol;
+  if (targetColors.some((t) => isTarget([r, g, b], t, 12))) return true;
+
   // Green detection: green channel dominates red and blue, and is bright enough
   // This excludes white background, yellow star, brown trunk, and peach base
   return g > r + 25 && g > b + 25 && g > 80;
