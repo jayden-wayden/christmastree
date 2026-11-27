@@ -914,11 +914,6 @@ function drawOrnament(context, ornament, x, y, radius, showEmoji) {
   context.restore();
 }
 
-function drawBackground() {
-  ctx.fillStyle = "#fdfdfd";
-  ctx.fillRect(0, 0, width, height);
-}
-
 // Draw the SVG image as the tree (fills same world area as original tree)
 function drawTreeSVG() {
   if (!imageLoaded || !treeImage) return;
@@ -943,7 +938,6 @@ function drawTreeSVG() {
 // 4. RENDER LOOP
 function draw() {
   ctx.clearRect(0, 0, width, height);
-  drawBackground();
   ctx.save();
   ctx.translate(camera.x, camera.y);
   ctx.scale(camera.zoom, camera.zoom);

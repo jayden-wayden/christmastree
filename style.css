@@ -6,13 +6,14 @@
   --candy-text: #681018;
 }
 body {
-  background: #fdfdfd;
-  overflow: hidden; color: white;
+  background: linear-gradient(to bottom, #000000, #4b0082);
+  overflow: hidden; color: rgb(0, 0, 0);
 }
 
 #tree-canvas {
   position: fixed; inset: 0; z-index: 0;
   display: block; width: 100vw; height: 100vh;
+  background: transparent;
 }
 
 #ornament-panel {
